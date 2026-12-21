@@ -16,7 +16,7 @@ This wiki describes the language and tools as they exist in the current source c
 - [Syntax](Syntax) — statements, comments, literals, names
 - [Values](Values) — numbers, strings, booleans, null, arrays, objects, NaN-boxing
 - [Operators](Operators) — arithmetic, comparisons, precedence, unary minus
-- [Variables](Variables) — `let` and `update`
+- [Variables](Variables) — `let(bindings)(body)` and `update(...)`; values copy, never alias
 - [Functions](Functions) — `def`, calls, `return`, recursion, tail calls
 - [Tags](Tags) — `def(@tag)` and tagged functions
 - [Conditionals](Conditionals) — `if` / `else`
@@ -43,6 +43,7 @@ Every builtin is lowered directly by the compiler and never resolves to a foreig
 | `set(x, k, v)` | [set](set) |
 | `free(x)` | [free](free) |
 | `tidy()` | [tidy](tidy) |
+| `gc()` | [gc](gc) |
 | `band(a, b)` | [band](band) |
 | `bor(a, b)` | [bor](bor) |
 | `bxor(a, b)` | [bxor](bxor) |

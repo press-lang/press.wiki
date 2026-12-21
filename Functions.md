@@ -3,17 +3,18 @@
 ## Definition
 
 ```
-def (name(params))(body)
+def(name, params)(body)
 ```
 
-- `params` is a comma-separated list; empty is allowed: `def (hello())(42)`.
+- The first bracket holds the function name and its parameters. The second bracket holds the body.
+- `params` is a comma-separated list; empty is allowed: `def(hello)(42)`.
 - `body` is a single expression, often a [block](Blocks).
-- The older form `def name(params)(body)` without the first parentheses is rejected with a parse error.
+- The older form `def (name(params))(body)` is accepted as well, e.g. `def (hello())(42)`.
 - An empty body is rejected.
 - Duplicate function definitions are a codegen error.
 
 ```
-def (add(a, b))( a + b )
+def(add, a, b)( a + b )
 add(1, 2)
 ```
 
@@ -23,7 +24,7 @@ add(1, 2)
 name(arg1, arg2, ...)
 ```
 
-Each call evaluates the body in a fresh scope where parameters are bound to the argument values. Argument count must match the arity; mismatches are caught by the type checker and codegen.
+Each call evaluates the body in a fresh scope where parameters are bound to copies of the argument values. Press has no aliasing: the callee cannot change the caller's array or object argument, and the caller gets an independent copy of the returned value. Argument count must match the arity; mismatches are caught by the type checker and codegen.
 
 The body's value is the call's value. Recursion is allowed.
 
@@ -47,7 +48,7 @@ Functions can be defined under a tag:
 
 ```
 def(@mytag)
-def (f(x)@mytag)( x + 1 )
+def(f(x)@mytag)( x + 1 )
 f(2)@mytag
 ```
 

@@ -16,7 +16,7 @@ pressUI is a declarative desktop UI plugin. It is an external plugin executable,
 A view is a zero-argument Press function. It returns a block of UI calls:
 
 ```
-def (view())(
+def(view)(
   (
     background(9, 14, 28, 0.96)@pressUI,
     panel("main", 32, 28, 780, 520, 34, 58, 96, 0.58)@pressUI,

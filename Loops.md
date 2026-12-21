@@ -1,20 +1,21 @@
 # Loops
 
-Form:
+Form (double bracket, like a function call):
 
 ```
-loop (condition) (body)
+loop(condition)(body)
 ```
 
-- The condition is evaluated before each iteration.
+- The first bracket holds the condition; it is evaluated before each iteration.
+- The second bracket holds the body.
 - If the condition is falsy, the loop stops and returns `null`.
 - If the condition is always truthy, the loop runs forever.
 - The body's value is discarded each iteration.
-- `loop (0) (42)` runs zero times and returns `null`.
+- `loop(0)(42)` runs zero times and returns `null`.
 
 ```
-update n = 0
-loop (n < 3) ( (update n = n + 1) )
+update(n = 0)
+loop(n < 3)( (update(n = n + 1)) )
 ```
 
 ## Mutable state in loops

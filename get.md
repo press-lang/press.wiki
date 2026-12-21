@@ -41,7 +41,7 @@ Interpreter:
 ## Example
 
 ```
-let(m = { "a": 42 }; get(m, "a"))    # 42
+let(m = { "a": 42 })( get(m, "a") )  # 42
 get(arr(3), 5)                        # null
 ```
 

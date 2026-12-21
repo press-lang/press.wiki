@@ -1,23 +1,23 @@
 # Conditionals
 
-Form:
+Form (double bracket, like a function call):
 
 ```
-if (condition) (then)
-if (condition) (then)else(else)
-if (condition) (then) else (else)
+if(condition)(then)
+if(condition)(then)else(else)
 ```
 
-- The condition is in parentheses and may be any expression (comparisons, calls, blocks).
-- The then-branch and else-branch are in parentheses; each is one expression, often a block.
+- The first bracket holds the condition, which may be any expression (comparisons, calls, blocks).
+- The second bracket holds the then-branch; it is one expression, often a block.
+- `else(else)` adds the else-branch.
 - Whitespace before `else` is allowed: both `)else(` and `) else (` work.
 - Without an else branch, a false condition produces `null`.
 - The expression evaluates to the chosen branch's value.
 
 ```
-if (1) ( 42 )
-if (0) ( 1 )else( 2 )
-if (x < 10) ( (update y = 1, y) ) else ( 0 )
+if(1)( 42 )
+if(0)( 1 )else( 2 )
+if(x < 10)( (update(y = 1), y) )else( 0 )
 ```
 
 ## Condition rules

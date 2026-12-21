@@ -28,7 +28,7 @@ Interpreter:
 ## Example
 
 ```
-update a = arr(100)
+update(a = arr(100))
 free(a)
 ```
 

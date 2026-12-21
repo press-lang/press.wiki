@@ -13,7 +13,7 @@ def(@mytag)
 ## Tagged functions
 
 ```
-def (f(x)@mytag)( x + 1 )
+def(f(x)@mytag)( x + 1 )
 f(2)@mytag            # 3
 ```
 

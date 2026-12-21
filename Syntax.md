@@ -11,12 +11,15 @@ The parser groups physical lines by parenthesis balance (`(` minus `)`). A state
 
 ## Statements and definitions
 
-Every top-level statement is one of:
+All language forms are functions with one bracket `f(args)` or two brackets `f(args)(body)`:
 
-- A `def` form: `def (name(params))(body)`, `def (name(params)@tag)(body)`, or `def(@tag)`
-- An expression: `let(...)`, `if(...)`, `loop(...)`, `try(...)`, `update ...`, `steal(...)`, `use(...)`, `import(...)`, `return(...)`, or any expression such as a call or literal
+- Single bracket: `update(x = 1)`, `steal(lib @ python)`, `use(lib @ python)`, `import(module)`, `return(expr)`, `gc()`, `tidy()`, and ordinary calls such as `add(1, 2)`
+- Double bracket: `let(bindings)(body)`, `if(cond)(then)`, `loop(cond)(body)`, `try(body)(handler)`, `def(name, params)(body)`, `def(@tag)`
+- Old forms still accepted: `def (name(params))(body)` and `let(bindings; body)`
 
-There are no semicolon line terminators at top level. Statements end at the logical line boundary. Inside a block or `let`, `;` and `,` separate expressions.
+Every top-level statement is a `def` form or an expression.
+
+There are no semicolon line terminators at top level. Statements end at the logical line boundary. Inside a block or the first bracket of `let`, `;` and `,` separate expressions.
 
 ## Names
 

@@ -23,10 +23,14 @@ Objects use `TAG_OBJECT` (which shares the value with `TAG_FOREIGN`, tag 6) and 
 
 Keys are stored as string values. The object header is 16 bytes under ARC.
 
+## No aliasing
+
+Objects never alias. Every binding, assignment, argument, return, object field and `set` value gets a deep copy. In `let(m = { "a": 1 }, n = m)( (set(n, "a", 2), get(m, "a")) )` the result is `1`: `n` copies `m`.
+
 ## Operations
 
 ```
-update m = { "a": 42, "b": 7 }
+update(m = { "a": 42, "b": 7 })
 get(m, "a")            # 42; missing keys return null
 set(m, "a", 9)         # replace an existing key; returns 9
 len(m)                 # number of entries

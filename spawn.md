@@ -21,7 +21,7 @@ Compiled code:
 - Allocates a boxed argument and a 64-byte block for the `pthread_t`.
 - Starts a thread that runs a trampoline for the target function, then frees the argument box. The target's return value is discarded.
 - Returns a `TAG_CELL` handle.
-- The new thread gets its own copy of the argument. Share state by passing an array or object.
+- The new thread gets its own deep copy of the argument. Press has no aliasing, so the thread cannot change caller arrays or objects through the argument.
 
 Thread safety with foreign calls:
 
@@ -43,10 +43,10 @@ Interpreter:
 ## Example
 
 ```
-def (worker(n))(
+def(worker, n)(
   print(n)@python
 )
-update t = spawn(worker, 7)
+update(t = spawn(worker, 7))
 join(t)
 ```
 

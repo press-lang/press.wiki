@@ -27,15 +27,29 @@ Flags:
 - ATOMIC: `fetch_add` / `fetch_sub` plus acquire fence, matching `std::sync::Arc` ordering.
 - The whole program uses ATOMIC when any `spawn` is reachable in the analysis; otherwise LOCAL. The choice is a compile-time constant, so generated code calls the matching pair with no runtime branch.
 
+## No aliasing: values copy
+
+Press does not allow aliasing. Arrays, objects and strings are copied deeply and get fresh ARC blocks. Numbers, booleans and null are immediate values.
+
+Copies are made at every ownership boundary:
+
+- `let` bindings: `let(a = arr(2), b = a)(...)` makes `b` an independent copy of `a`.
+- `update(name = value)`: the variable stores a fresh copy.
+- Function arguments and return values: the callee receives copies and returns a copy.
+- Object literal fields and `set(collection, key, value)` values: stored values are copies.
+- `spawn(f, arg)`: the new thread receives a copy of `arg`.
+
+The runtime function `press_value_copy` does the deep copy in compiled code. The interpreter uses `deep_copy`.
+
 ## Ownership rules
 
 Compiled code follows these rules:
 
 1. A discarded fresh temporary is released. The last value of a block transfers out.
-2. Storing into a variable, array slot, or object value retains a borrowed value and takes ownership of a fresh one; the displaced value is released.
-3. `return` values are owned: a borrowed result is retained for the caller, a fresh one transfers.
+2. Storing into a variable, array slot, or object value takes ownership of a fresh deep copy; the displaced value is released.
+3. `return` values are owned: the caller receives a fresh copy.
 4. `free(a)` is a release call; release walks array elements and object keys/values.
-5. `let` bindings alias the body result safely: a binding that is returned is not released at scope exit.
+5. `let` bindings own their copies; each binding release at scope exit unless its value moved to the result.
 6. Function epilogue retains a borrowed return value unless the body is a direct self-call or an `if` provably returning an immediate/parameter.
 
 String literals carry immortal headers in `.rodata`. Numeric values stay unboxed and never touch the heap on the arithmetic path.
@@ -47,7 +61,7 @@ Unreachable reference cycles are reclaimed automatically:
 - Compiled code: `press_rt` registers every ARC block and runs an opportunistic trial-deletion cycle collector from the allocation path, at most every 1024 allocations. `HEAP_LOCK` keeps the collector consistent with retain/release, including in ATOMIC programs.
 - Interpreter: tracks arrays and objects with weak handles and runs a mark-and-sweep pass when allocations since the last pass reach 1024, at top-level evaluation boundaries.
 
-There is no user-facing `gc()` call.
+For a deterministic pass, call `tidy()` or `gc()`; both are builtins and run the same pass.
 
 ## `tidy()`
 

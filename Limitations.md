@@ -18,7 +18,8 @@ These are deliberate decisions in the current source.
 ## Memory
 
 - Automatic reference counting with cycle collection; no tracing GC.
-- No `gc()` builtin and no ARC flags.
+- `gc()` and `tidy()` are builtins; there are no ARC flags.
+- No aliasing: array, object and string values are copied deeply at bindings, updates, calls, returns and stores.
 - `free()` in compiled code is a release; using the value after `free` is a use-after-free.
 
 ## Objects
@@ -39,7 +40,7 @@ These are deliberate decisions in the current source.
 
 ## Unsupported syntax
 
-- `def name(params)(body)` is rejected; use `def (name(params))(body)`.
+- `update x = 1` without parentheses is rejected; use `update(x = 1)`.
 - `steal( lib ) @ language` is rejected; put `@ language` inside the parentheses.
-- `gc()` is not a builtin.
 - Trailing `//` comments are not syntax; only lines starting with `#` are comments.
+- `gc()` and `tidy()` are both builtins.

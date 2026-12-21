@@ -19,8 +19,9 @@ The module file must exist. A missing file is an error (`module '...' not found 
 
 The compiled path (`compile_import`) reads the module file, groups it into logical lines, and processes only `def` forms:
 
-- `def (name(params))(body)` defines an untagged function in the current module
-- `def (name(params)@tag)(body)` defines a tagged function
+- `def(name, params)(body)` defines an untagged function in the current module
+- `def(name(params)@tag)(body)` defines a tagged function
+- The older `def (name(params))(body)` and `def (name(params)@tag)(body)` forms are accepted
 - `def(@tag)` is accepted and ignored here
 - Non-`def` lines in the imported file are skipped
 

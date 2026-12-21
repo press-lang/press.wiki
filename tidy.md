@@ -8,7 +8,7 @@ Run one manual, non-recursive mark-and-sweep collection pass and return `null`.
 
 ## Arguments
 
-None. Passing arguments is an error (`tidy() takes no arguments`).
+None. Passing arguments is an error (`tidy()/gc() takes no arguments`).
 
 ## Behavior
 
@@ -30,7 +30,7 @@ You do not need to call `tidy()`. Both compiled code and the interpreter reclaim
 - `press_rt` registers every ARC block and runs an opportunistic cycle collector from the allocation path. It uses trial deletion and runs at most every 1024 allocations.
 - The interpreter runs the same mark-and-sweep pass automatically when allocations since the last pass reach 1024, at top-level evaluation boundaries.
 
-`gc()` is not a press builtin.
+`gc()` is a press builtin and behaves the same as `tidy()`; see [gc](gc).
 
 ## Example
 

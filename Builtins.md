@@ -10,6 +10,7 @@ Native builtins are lowered directly by the compiler. They are always press name
 | [set](set) | 3 | Write an array slot or replace an object key |
 | [free](free) | 1 | Release an array or object early |
 | [tidy](tidy) | 0 | Run one manual mark-and-sweep pass |
+| [gc](gc) | 0 | Run one manual mark-and-sweep pass (same as `tidy()`) |
 | [band](band) | 2 | Integer bitwise AND |
 | [bor](bor) | 2 | Integer bitwise OR |
 | [bxor](bxor) | 2 | Integer bitwise XOR |
@@ -25,11 +26,11 @@ Native builtins are lowered directly by the compiler. They are always press name
 In a call expression:
 
 1. `spawn` and `join` go to the thread builtins.
-2. `tidy` goes to the ARC tidy builtin.
+2. `tidy` and `gc` go to the ARC tidy builtin.
 3. `arr`, `len`, `get`, `set`, `free` go to the collection builtins.
 4. `band`, `bor`, `bxor`, `bnot`, `shl`, `shr`, `hash` go to the integer builtins.
 5. Otherwise the name is a Press function, tagged Press function, resolved foreign call, or an error.
 
 The resolver treats builtins as press-scope names, so a bare builtin call is never rewritten to a foreign call.
 
-`gc()` does not exist; garbage collection is automatic and `tidy()` is the explicit collection point.
+Both `tidy()` and `gc()` are explicit collection points; garbage collection also runs automatically.

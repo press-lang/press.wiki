@@ -20,7 +20,7 @@ Allocate an array of `n` slots, each filled with the number `+0.0`.
 ## Example
 
 ```
-update a = arr(4)
+update(a = arr(4))
 len(a)          # 4
 get(a, 0)       # 0
 ```

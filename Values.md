@@ -1,5 +1,7 @@
 # Values
 
+Press has no aliasing. Array, object and string values are copied deeply when they are bound, stored, passed or returned. Numbers, booleans and null are immediate values.
+
 press has these value kinds:
 
 | Kind | Examples | Notes |

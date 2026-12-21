@@ -24,7 +24,7 @@ Interpreter:
 ## Example
 
 ```
-update t = spawn(work, 7)
+update(t = spawn(work, 7))
 join(t)
 ```
 

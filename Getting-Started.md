@@ -54,7 +54,7 @@ A project with no `steal()` forms builds with LLVM only:
 
 ```bash
 mkdir -p pressSRC
-printf 'def (add(a, b))(a + b)\nupdate x = add(1, 2)\nupdate x = x + 3\n' > pressSRC/main.pressl
+printf 'def(add, a, b)(a + b)\nupdate(x = add(1, 2))\nupdate(x = x + 3)\n' > pressSRC/main.pressl
 rho build
 ```
 
