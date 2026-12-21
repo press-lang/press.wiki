@@ -1,0 +1,32 @@
+# IDE / editor / agent tooling
+.idea/
+.openidea/
+.vscode/
+.zed/
+.fleet/
+*.iml
+.freebuff/
+.codebuff/
+.kilo/
+.agents/
+
+# Editor backups and swap files
+*~
+*.swp
+*.swo
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+.AppleDouble/
+.LSOverride
+
+# Logs and scratch files
+*.log
+*.tmp
