@@ -28,7 +28,7 @@ This wiki describes the language and tools as they exist in the current source c
 - [Objects](Objects) — object literals, keys, `get`, `set`, `len`, `free`
 - [Truthiness](Truthiness) — condition rules and runtime truthiness
 - [Type Checker](Type-Checker) — static checks before codegen
-- [Memory and ARC](Memory-ARC) — reference counting, cycles, `tidy()`
+- [Memory and ARC](Memory-ARC) — reference counting, cycles, `tidy()` and `gc()`
 - [Limitations](Limitations) — platforms, 32-bit, cycles, spawn rules
 
 ## Native builtins
@@ -58,7 +58,7 @@ See also [Builtins](Builtins) for the full list and dispatch rules.
 
 ## Foreign ecosystems
 
-- [Steal and Use](Steal-and-Use) — `steal()` and `use()` forms
+- [Steal and Use](Steal-and-Use) — `steal()` and `use()` forms, including `steal(*AUTO*)` inference
 - [Foreign Calls](Foreign-Calls) — explicit `@language` calls and resolution
 - [Resolution](Resolution) — shared resolver order, aliases, ambiguity
 - [Ecosystems](Ecosystems) — registry TOML files and package managers

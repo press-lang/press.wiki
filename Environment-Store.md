@@ -18,6 +18,9 @@ The path is made absolute against the current directory.
     .rho-environment.json      installation manifest
     .install.lock              OS file lock held during installs
     .lock/                     temporary manifest update lock directory
+    toolchain/                 optional backend runtime installed without root
+                               (binaries under usr/bin and libraries under usr/lib;
+                               .ready records the installed package list)
   shims/                       cached compiled shim and runtime objects
   runtime/<language>/<version>/   cached pinned runtimes
   plugins/<tag>/<version>/     installed plugins
@@ -58,6 +61,10 @@ Each language directory has `.rho-environment.json`:
 - `plugins_dir()` is `<root>/plugins`.
 - `runtime_dir(language, version)` is `<root>/runtime/<language>/<version>`.
 - `has_runtime(language, version)` checks whether a pinned runtime is present.
+
+## Sandbox toolchains
+
+When a project uses a host bridge and a backend tool is missing, `rho build` can install the language's `pkg_apt` packages into `<root>/<language>/toolchain/` without root (`apt-cache`, `apt-get download`, `dpkg-deb -x`). On later builds the sandbox toolchain is added to `PATH`, `LD_LIBRARY_PATH` (and `RUBYLIB` for Ruby, `JAVA_HOME` when a JDK is present) before toolchain checks and bridge host processes run. A `.ready` file stores the package list that was installed.
 
 ## Aliases
 

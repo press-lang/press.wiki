@@ -24,6 +24,7 @@ Unknown language keys are allowed as custom slots with no toolchain, manager, in
 | `aliases` | Alternate spellings, e.g. `["py", "py3"]` |
 | `manager` | Package manager label (informational) |
 | `install` | Install template for one library; `{lib}` and `{sandbox}` are replaced |
+| `builtin_check` | Shell template (`{lib}` replaced); exit 0 means the library is built in, so package installation is skipped |
 | `tool` | Shell command that checks the backend toolchain |
 | `pkg_apt`, `pkg_dnf`, `pkg_zypper`, `pkg_pacman` | Package names for the host package manager |
 | `backend` | Legacy marker; informational |
@@ -48,17 +49,17 @@ Unknown language keys are allowed as custom slots with no toolchain, manager, in
 | `python-wheel` | Python (wheel) | pip | `pip3 install --target {sandbox} --only-binary pygame {lib}` | `free` |
 | `javascript` (`js`, `node`, `nodejs`) | JavaScript | npm | `npm install --prefix {sandbox} {lib}` | `free` |
 | `typescript` | TypeScript | npm | `npm install --prefix {sandbox} --save-dev {lib}` | `free` |
-| `rust` | Rust | cargo | sandboxed `cargo add` | `free` |
+| `rust` | Rust | cargo | sandboxed `cargo add` and `cargo fetch` | `free` |
 | `go` | Go | go | sandboxed `go get` | `free` |
 | `ruby` (`rb`, `ruby3`, `mri`) | Ruby | gem | `gem install --install-dir {sandbox} --no-document {lib}` | `none` |
 | `lua` (`lua5`, `lua54`) | Lua | luarocks | `luarocks --tree {sandbox} install {lib}` | `free` |
-| `java` (`jvm`) | Java | jvm | none | `free` |
-| `kotlin` | Kotlin | kotlin | none | `free` |
-| `c` | C | none | none | `free` |
-| `cpp` | C++ | none | none | `free` |
-| `csharp` | C# | dotnet | none | `free` |
-| `php` | PHP | composer | none | `free` |
-| `swift` | Swift | swift | none | `free` |
+| `java` (`jvm`) | Java | jvm | download `group/artifact/version` jar from Maven Central into `jars/` | `free` |
+| `kotlin` | Kotlin | kotlin | download `group/artifact/version` jar from Maven Central into `jars/` | `free` |
+| `c` | C | apt | resolve apt dependencies, `apt-get download`, extract with `dpkg-deb -x` into sandbox | `free` |
+| `cpp` | C++ | apt | resolve apt dependencies, `apt-get download`, extract with `dpkg-deb -x` into sandbox | `free` |
+| `csharp` | C# | dotnet | `dotnet new console` and `dotnet add package {lib}` | `free` |
+| `php` | PHP | composer | `composer init` and `composer require {lib}` | `free` |
+| `swift` | Swift | swift | shallow `git clone https://{lib}` into `pkgs/{lib}` | `free` |
 | `wasm-aot` (`wasmaot`) | WebAssembly (AOT) | none | none | `free` |
 
 All keys above except `wasm-aot` use `shim_lang = "wasm-frontend"` with a `frontend` command that invokes `press_wasm_frontend <language> {lib} {sandbox} {output}`. `wasm-aot` uses `shim_lang = "wasm-aot"` with `shim_src = "src/backends/wasm-aot/bootstrap.wasm"`.
@@ -69,11 +70,11 @@ All keys above except `wasm-aot` use `shim_lang = "wasm-frontend"` with a `front
 
 1. If the manifest already records the library with the same install signature (custom command or install template), it is reused.
 2. A custom command from `steal()` runs first with `{lib}` and `{sandbox}` replaced, working directory set to the language sandbox.
-3. For a language with `shim_lang = "wasm-frontend"`, `rho build` logs `recorded ... (wasm-frontend; no backend install needed)` and does not run the backend install template.
-4. Otherwise, if the language has an `install` template, the template runs in the sandbox and is recorded in the manifest.
+3. If `builtin_check` exits 0, the install step is skipped and the log says the library is built in.
+4. If the language has an `install` template, the template runs in the sandbox and is recorded in the manifest. This applies to all languages, including `wasm-frontend` languages, because the host bridge runs installed third-party packages in the language's own runtime.
 5. If no install path exists, it logs that the library was recorded and must be installed manually into the sandbox.
 
-Toolchain checks run before the build UI. For `wasm-frontend` languages the backend `tool` is skipped and `frontend_tool` is checked instead.
+Toolchain checks run before the build UI. For `wasm-frontend` languages the backend `tool` is skipped when the project only uses guest-local builtins, and `frontend_tool` is checked instead. When a call needs the host bridge, the backend tool is also checked and a missing one is installed into the language sandbox (`$PRESS_RHO_HOME/<language>/toolchain`) without root on Debian/Ubuntu; otherwise `rho build` falls back to the system package manager.
 
 ## Validate at parse
 

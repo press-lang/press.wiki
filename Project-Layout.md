@@ -19,6 +19,8 @@ All `.pressl` files under the project root are scanned for `steal()` and `use()`
 | `main.pressl` | Fallback entry source | Yes |
 | `rho.list` | Dependency record and user settings | Yes |
 | `press-plugins.json` | Plugin pins (versions and digests) | Yes |
+| `plugin.json` | Plugin manifest for plugin projects (written by `rho build` when absent) | Yes (plugin projects) |
+| `bin/<name>.Rhoplugin` | Built plugin binary | No (generated, git-ignored) |
 | `pressINDEX/<language>/<library>.json` | Member lists written by `rho build` | No (generated, git-ignored) |
 | `press.ll` | Human-readable LLVM IR of unit 0 | No |
 | `press.o`, `press_unit_<N>.o` | LLVM object files | No |
@@ -42,6 +44,7 @@ Installed packages do not live in the project tree. They are installed under the
 ```
 $PRESS_RHO_HOME/            (or $HOME/.rho/ when unset)
   <language>/               language sandbox and .rho-environment.json manifest
+    toolchain/              optional backend runtime installed without root
   shims/                    cached compiled shim objects
   runtime/<language>/<version>/   cached pinned runtimes
   plugins/<tag>/<version>/  installed plugins

@@ -42,7 +42,7 @@ Run `rho code` with no prompt in a terminal to open the prompt screen:
 `press-dictionary.md` contains:
 
 - The language reference: program layout, values, bindings, conditionals/loops/functions, arrays, imports and foreign calls, plugin calls
-- All 15 native builtins with descriptions
+- All 16 native builtins with descriptions
 - The installed plugins with tag, version, install path, and each declared function with its timeout
 - Skipped plugin directories, if any
 

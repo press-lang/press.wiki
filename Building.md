@@ -21,7 +21,7 @@ The build does not call a C compiler driver.
 - The plugin host and ARC runtime come from the `press_rt` crate under `src/press-rt/`.
 - The final link uses `ld.lld` directly. `rho build` searches `PATH`, `LLVM_SYS_211_PREFIX`, and common locations (`/usr/lib/llvm-*/bin`, Homebrew paths on macOS, `C:\Program Files\LLVM\bin` on Windows).
 
-The build needs host toolchains for the languages a project uses. `ensure_toolchains` runs before the build UI starts. For a language with `shim_lang = "wasm-frontend"`, the backend `tool` is not required; the `frontend_tool` is required instead.
+The build needs host toolchains for the languages a project uses. `ensure_toolchains` runs before the build UI starts. For a language with `shim_lang = "wasm-frontend"`, the backend `tool` is not required for guest-only builtin calls (`inc`, `add`, `concat`, `print`, `raise`, `release`, `dispatch`), so the `frontend_tool` is the build-time requirement. When a call enters the host bridge, `rho build` also checks the backend runtime and installs it into the global language sandbox (`$PRESS_RHO_HOME/<language>/toolchain`, default `$HOME/.rho/<language>/toolchain`) without root. On Debian/Ubuntu it uses `apt-cache`, `apt-get download` and `dpkg-deb -x` with the language's `pkg_apt` packages. The sandbox toolchain is added to `PATH`, `LD_LIBRARY_PATH` (and `RUBYLIB` for Ruby, `JAVA_HOME` when a JDK is present) for the build process and for bridge host processes. Existing system toolchains are used when present. If apt/dpkg is unavailable or the sandbox install fails, `rho build` falls back to the system package-manager path, which asks for confirmation in a terminal and prints the exact install command otherwise.
 
 ## Cross-build and `PRESS_TARGET`
 

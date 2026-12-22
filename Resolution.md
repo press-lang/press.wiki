@@ -6,8 +6,9 @@ The module scope and name resolution are implemented once in `src/resolve.rs` an
 
 `build_scope` walks every statement and collects `steal()` and `use()` bindings, including ones nested in `def`, `let`, `if`, `loop`, `try`, blocks, calls, objects, returns and updates. It also:
 
+- Expands `steal(*AUTO*)` / `steal(*AUTO* @ language)` into steals for the modules found by the auto-steal scanner.
 - Rejects duplicate aliases.
-- Reads `pressINDEX/<language>/<library>.json` when given an index directory, loading each `members` list.
+- Reads `pressINDEX/<language>/<library>.json` when given an index directory, loading each `members` list. An empty `members` list is treated like missing member data.
 
 Codegen analysis passes no index directory; `rho build` supplies member data through `pressINDEX` for scanning tools, while the compiled resolver uses the members map only when the caller provides index data. In practice, the interpreter and `build_scope` with an index directory use members; codegen's `build_scope(..., None)` sees no member lists.
 
@@ -16,6 +17,7 @@ Codegen analysis passes no index directory; `rho build` supplies member data thr
 - Builtins are always press names and never foreign.
 - Press values in scope: defined functions, builtins, and top-level bound variables (for the rewrite pass).
 - `steal( lib @ lang as alias )` and `use( lib @ lang )` aliases.
+- Auto-stolen modules (as normal steals without aliases).
 - Steal library heads (rank 0) and use members (rank 1).
 
 ## Resolution order for a bare call
@@ -24,12 +26,13 @@ Codegen analysis passes no index directory; `rho build` supplies member data thr
 
 1. If `name` is a press name or builtin, return `None` (keep the Press call).
 2. If `name` matches an `as` alias in any steal or use, return that target.
-3. Consider steal heads and use members that can serve `name`:
-   - If index data exists for that binding, the name must be in `members`.
-   - If no binding in the module has index data, every steal/use can serve any name not claimed by Press.
-4. No candidate: error `unknown function ...`, listing steal heads and aliases as "did you mean" candidates.
-5. One candidate: return it.
-6. Multiple candidates: steal heads outrank use members. If the best rank has one candidate, return it. If several share the best rank, error `ambiguous ...`, naming the claimants and suggesting `as` aliases or an explicit `name()@lang`.
+3. If `name` is a module-qualified call (`fmt.Println`, `math.sqrt`, `fs.readFileSync`) whose inferred module matches a stolen library's path or last path segment, return that target. An ambiguity within steals or uses is an error.
+4. Consider steal heads and use members that can serve `name`:
+   - If a binding has a non-empty `members` list, the name (or its last dotted segment) must be in `members`.
+   - If no binding in the module has a non-empty `members` list, every steal/use can serve any name not claimed by Press.
+5. No candidate: error `unknown function ...`, listing steal heads and aliases as "did you mean" candidates.
+6. One candidate: return it.
+7. Multiple candidates: steal heads outrank use members. If the best rank has one candidate, return it. If several share the best rank, error `ambiguous ...`, naming the claimants and suggesting `as` aliases or an explicit `name()@lang`.
 
 ## Explicit suffixes
 

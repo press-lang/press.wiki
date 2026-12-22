@@ -38,17 +38,17 @@ Unknown options fail with a JSON error (`unknown build option '...'`). `--timing
 
 ## Pipeline
 
-1. Ensure host toolchains for every language found in `.pressl` files. A missing toolchain may be installed through `apt`, `dnf`, `zypper` or `pacman` after confirmation in a terminal; non-terminal runs error with the install command.
-2. Scan all `.pressl` files under the project root with the AST scanner, write `pressINDEX/<language>/<library>.json` (empty member lists), and rewrite `rho.list` (keeping user `binary`, `runtimes`, `bridge`, `plugins`).
+1. Ensure host toolchains for every language found in `.pressl` files. A missing toolchain is installed into the language sandbox (`$PRESS_RHO_HOME/<language>/toolchain`) without root when apt/dpkg is available; otherwise it may be installed through `apt`, `dnf`, `zypper` or `pacman` after confirmation in a terminal, and non-terminal runs error with the install command.
+2. Scan all `.pressl` files under the project root with the AST scanner, expand `steal(*AUTO*)` markers, write `pressINDEX/<language>/<library>.json` (with auto-steal member lists and arities where found; empty placeholders otherwise), write call spellings into bridge descriptors, and rewrite `rho.list` (keeping user `binary`, `runtimes`, `bridge`, `plugins`).
 3. Read the output binary name from `rho.list` (default `press`).
 4. Check runtime pins and offer/install missing runtimes (see [Runtime Pins](Runtime-Pins)).
-5. Prepare language environments in parallel: canonicalize aliases, lock each language sandbox, install or reuse each library.
+5. Prepare language environments in parallel: canonicalize aliases, lock each language sandbox, skip package installation for libraries reported by `builtin_check`, and install or reuse each library.
 6. Fill empty `pressINDEX` member lists from installed sandboxes (`scan_library_members`).
 7. Collect shims needed by languages in `rho.list`.
 8. Resolve plugins used by explicit `@tag` calls against `press-plugins.json` and the store. Builds never install plugins. An installed plugin used without a pin joins the build at its installed version; a pin that is missing or whose digest mismatches is an error.
 9. Analyze the entry source: parse, fold top-level lets, resolve steals/uses, type check, infer representations, validate pressUI runs.
 10. Generate LLVM IR in parallel units (`--codegen-units`, bounded by `--jobs`). Writes `press.ll`, `press.o` (or `press_unit_N.o`).
-11. Build shims (one per language getter) in parallel; build shared WASM runtime objects; build `press_rt` (ARC/plugin host) when needed; generate `press_plugins_gen.rs`.
+11. Build shims (one per language getter) in parallel, including Go plugins and Rust/Swift wrapper libraries for host-bridge calls; build shared WASM runtime objects; build `press_rt` (ARC/plugin host) when needed; generate `press_plugins_gen.rs`.
 12. Link with `ld.lld` to `<project>/<binary>`. In plugin mode, link to the manifest executable (`bin/<name>.Rhoplugin`) and embed the manifest in the file.
 
 When `rho.list` has `"plugins": true`, the build makes an installable plugin binary instead. It uses `plugin.json` from the project root if present, or generates one (tag from `binary` or the directory name, version `0.1.0`, all top-level `def`s except `main`). The binary is written to the manifest's `executable` path (`bin/<name>.Rhoplugin`), the manifest is embedded at the end of the file, and `main` serves plugin protocol version 1. See [Plugins](Plugins).

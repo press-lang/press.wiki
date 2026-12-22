@@ -18,6 +18,22 @@ Rules from codegen:
 
 Foreign arguments are passed as an array of boxed `press_val`s. The first argument list without values passes a null pointer and count 0. The result crosses back as a boxed `press_val`.
 
+## Automatic steals
+
+Use `steal(*AUTO*)` for Go or `steal(*AUTO* @ language)` for any registry language. The scanner maps dotted calls by module qualifier (`fmt.Println`, `math.sqrt`, `path.join`) and common bare calls through per-language tables (Go, Python, JavaScript/TypeScript, Lua, Ruby, PHP). It writes normal language entries and `pressINDEX` member lists with arities. Qualifier names map to module paths per language, and the resolver matches a module-qualified call against a stolen library whose path or last path segment matches that module.
+
+```
+steal(*AUTO*)
+fmt.Println("hello")@go
+```
+
+```
+steal(*AUTO* @ python)
+print(math.sqrt(9)@python)@python
+```
+
+See [Steal and Use](Steal-and-Use) for details.
+
 ## Bare calls
 
 A bare call `name(args)` is resolved once per module:

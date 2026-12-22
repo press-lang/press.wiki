@@ -63,7 +63,7 @@ Dependency removal compares package-manager packages against a snapshot taken be
 - No C toolchain is needed for compilation itself: press emits objects in-process, lowers WASM in-process, builds the Rust `press_rt` plugin host, and links with `ld.lld` directly
 - Host toolchains for the languages a project steals: for example `python3`/pip, `npm`, `cargo`, `go`, `ruby`, `lua`, JDK for Java/Kotlin, and so on
 
-If a host toolchain listed by a language's `tool` or `frontend_tool` is missing, `rho build` checks for a package manager (`apt`, `dnf`, `zypper`, `pacman`), asks before installing in a terminal, and prints the exact install command in a non-terminal run. Package names come from `pkg_<manager>` keys in `ecosystems/*.toml`.
+If a host toolchain listed by a language's `tool` or `frontend_tool` is missing, `rho build` first tries to install the distro packages into the language sandbox (`$PRESS_RHO_HOME/<language>/toolchain`) without root when `apt-get`, `apt-cache` and `dpkg-deb` are available (Debian/Ubuntu). Otherwise it checks for a package manager (`apt`, `dnf`, `zypper`, `pacman`), asks before installing in a terminal, and prints the exact install command in a non-terminal run. Package names come from `pkg_<manager>` keys in `ecosystems/*.toml`. For `wasm-frontend` languages, the backend `tool` is only needed when a call enters the host bridge.
 
 ## Windows
 

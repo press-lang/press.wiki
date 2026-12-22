@@ -13,7 +13,7 @@ The parser groups physical lines by parenthesis balance (`(` minus `)`). A state
 
 All language forms are functions with one bracket `f(args)` or two brackets `f(args)(body)`:
 
-- Single bracket: `update(x = 1)`, `steal(lib @ python)`, `use(lib @ python)`, `import(module)`, `return(expr)`, `gc()`, `tidy()`, and ordinary calls such as `add(1, 2)`
+- Single bracket: `update(x = 1)`, `steal(lib @ python)`, `steal(*AUTO*)`, `steal(*AUTO* @ language)`, `use(lib @ python)`, `import(module)`, `return(expr)`, `gc()`, `tidy()`, and ordinary calls such as `add(1, 2)`
 - Double bracket: `let(bindings)(body)`, `if(cond)(then)`, `loop(cond)(body)`, `try(body)(handler)`, `def(name, params)(body)`, `def(@tag)`
 - Old forms still accepted: `def (name(params))(body)` and `let(bindings; body)`
 
