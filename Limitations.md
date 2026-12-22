@@ -5,7 +5,7 @@ These are deliberate decisions in the current source.
 ## Platforms
 
 - Supported CI targets: Linux x86-64/aarch64, macOS, Windows (x86-64). Fedora and Arch containers are also tested.
-- On Windows, the compiler, `rho help`, parsing, type checking and portable tests run. `rho build` is not ported yet: the plugin host, native host bridge and `spawn()` use Unix interfaces. `spawn()` is a compile error on Windows; bridge/plugin paths return error values.
+- On Windows, `rho build` works. The plugin host and native host bridge use standard pipes, not Unix sockets. `spawn()` uses `CreateThread`. Simple registry commands run directly (an argv-style split); lines with POSIX shell syntax fall back to `cmd /C`.
 - macOS uses `ld64.lld` and the SDK.
 
 ## 32-bit targets
@@ -24,19 +24,19 @@ These are deliberate decisions in the current source.
 
 ## Objects
 
-- Compiled `set(obj, key, value)` only replaces an existing key; it cannot add a new key. The interpreter can add new keys.
-- `len(string)` in compiled code returns `0.0`; the interpreter returns byte length.
+- Compiled `set(obj, key, value)` replaces an existing key or adds a new key. The entry table grows by doubling its capacity.
+- `len(string)` returns the byte length in compiled code and in the interpreter.
 
 ## Threads
 
 - `spawn` targets that reach a foreign call are allowed only for `threadsafe` classes `serialized` and `free`; `none` is rejected at compile time.
 - In the current registry only `ruby` is `none`; the rest are `free`.
-- The target function must take exactly one argument; its return value is discarded.
-- The interpreter runs `spawn` inline and `join` is a no-op.
+- The target function may take any number of arguments (`spawn(f, a, b, ...)`); `join(handle)` waits and returns the target's return value.
+- The interpreter runs `spawn` inline and `join` returns the value `spawn` produced; only actual thread overlap is missing.
 
 ## Interpreter scope
 
-`presslang` evaluates the expression subset. It does not load foreign libraries: resolved foreign calls and explicit `@language` calls (non-tagged) evaluate to `null`. It does not run the static type checker.
+`presslang` evaluates the expression subset. It runs the static type checker on each input before evaluation. Foreign calls go through the host bridge (`python3`, `node`, `ruby`, ...) and load the stolen library in its own runtime; scripted `print(...)@lang` writes to stdout.
 
 ## Unsupported syntax
 
