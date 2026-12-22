@@ -4,7 +4,7 @@
 
 - Rust, edition 2021 (`Cargo.toml` package `press`, version `0.1.0`)
 - LLVM 21 through `inkwell 0.11` with the `llvm21-1` feature
-- `wasmparser 0.264`, `serde`, `serde_json`, `rayon`, `ratatui 0.29`, `press-plugin` from `vendor/press-rs-lib`
+- `wasmparser 0.264`, `serde`, `serde_json`, `rayon`, `ratatui 0.29`
 
 ```bash
 LLVM_SYS_211_PREFIX=/usr/lib/llvm-21 cargo build --release

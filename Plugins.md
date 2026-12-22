@@ -2,7 +2,7 @@
 
 A plugin is an external executable that owns one tag and exports functions. Press calls it with `name(args)@tag`.
 
-You can write a plugin in another language against the protocol in `PROTOCOL.md`, or build it from Press source with `"plugins": true` in `rho.list`. See [Building a plugin from Press](#building-a-plugin-from-press). No Rust library is needed.
+You can write a plugin in another language against the protocol in `PROTOCOL.md`, or build it from Press source with `"plugins": true` in `rho.list`. See [Building a plugin from Press](#building-a-plugin-from-press).
 
 ## Manifest: `plugin.json`
 
@@ -105,7 +105,7 @@ Then run `rho build`. The build:
 
 The built program handles `HELLO`/`HELLO_REPLY`, `CALL`/`RESULT`, and `SHUTDOWN` on stdin/stdout. It checks the function name and argument count, and returns a plugin error value for an unknown function, a wrong argument count, or a value that cannot cross the protocol. Functions keep their normal Press ABI (numeric functions convert arguments and results at the plugin boundary).
 
-The project directory now contains `plugin.json` and `bin/<name>.Rhoplugin`. The interactive [plugin manager](Manage) can install the project directory or the `.Rhoplugin` file alone. The plugin uses protocol version 1 directly and does not need `press-rs-lib` or `plugin.json` supplied by hand. After install, the plugin tag and functions join builtins and other plugins when other projects compile.
+The project directory now contains `plugin.json` and `bin/<name>.Rhoplugin`. The interactive [plugin manager](Manage) can install the project directory or the `.Rhoplugin` file alone. The plugin uses protocol version 1 directly. After install, the plugin tag and functions join builtins and other plugins when other projects compile.
 
 ## Protocol and runtime
 

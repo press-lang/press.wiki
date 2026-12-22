@@ -4,6 +4,10 @@ press is a small ahead-of-time compiled language. It compiles through LLVM 21 an
 
 This wiki describes the language and tools as they exist in the current source code. Each native builtin function has its own page.
 
+## License
+
+MIT. See [`LICENSE`](../LICENSE) at the repository root. Dependency licence texts live in [`press/license/`](../press/license/) and [`pressUI/license/`](../pressUI/license/).
+
 ## Start here
 
 - [Getting Started](Getting-Started) — build the tools and run a first program
@@ -76,7 +80,7 @@ See also [Builtins](Builtins) for the full list and dispatch rules.
 - [rho help](rho-help)
 - [Menu](Menu) — no-argument chooser and project search
 - [Manage](Manage) — plugin and environment managers
-- [rho --agent](rho-agent) — agent scan, tools, dispatch, scaffold
+- [rho --agent](rho-agent) — agent scan, tools, dispatch
 - [Permissions](Permissions) — `permissions.toml`
 - [Plugins](Plugins) — manifest, protocol, pinning, store
 - [Environment Store](Environment-Store) — global `$HOME/.rho` layout

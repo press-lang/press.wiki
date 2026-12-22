@@ -10,7 +10,6 @@ Supported subcommands:
 - `rho --agent build [<path>] [--as <agent>]`
 - `rho --agent help [topic] [--as <agent>]`
 - `rho --agent manage install [--as <agent>]` (install only; uninstall is never available)
-- `rho --agent @press-rs-lib create --name <plugin> [--lang rust] [--path <dir>]`
 - `rho --agent dispatch [--path <dir>]`
 
 Any other subcommand prints an error and exits with status 1.
@@ -48,15 +47,6 @@ See [Permissions](Permissions).
 - `rho --agent manage install [--as <agent>]` enforces `manage-install`, then refuses with a JSON error: ``manage install` has no non-interactive CLI yet; use the rho TUI to install plugins`.
 - `rho --agent manage uninstall [--as <agent>]` is always denied by the permissions policy.
 
-## Plugin scaffold
-
-`rho --agent @press-rs-lib create --name <plugin> [--lang rust] [--path <dir>]`:
-
-- Requires `name`; the name must be a safe directory name.
-- Only `rust` is scaffolded; any other language is a `stage: "validate"` error.
-- Creates a plugin crate with a manifest and prints `{"ok":true,"tool":"@press-rs-lib create","name":...,"path":...}`.
-- Permission-gated by the `@press-rs-lib create` tool.
-
 ## Dispatch
 
 `rho --agent dispatch [--path <dir>]` reads one JSON object per line from stdin:
@@ -69,10 +59,10 @@ and writes one result object per line to stdout. Blank lines are skipped; EOF en
 
 The standard hub provides:
 
-- Native tools: `build`, `help`, `manage-install`, `manage-uninstall`, `@press-rs-lib create`
+- Native tools: `build`, `help`, `manage-install`, `manage-uninstall`
 - A built-in `fs` MCP server rooted at the working directory (`--path`, default current directory):
   - `mcp:fs:read` with `{"path": "..."}` — reads a UTF-8 file, confined to the root
   - `mcp:fs:list` with `{"path": "..."}` — lists directory entries, sorted
   - Paths that escape the root are errors
 
-`build` accepts an optional `path` string argument and invokes `rho build --json <path>`; `help` accepts an optional `topic`; `@press-rs-lib create` accepts `name`, `lang`, and `path`. Malformed JSON lines return a `stage: "parse"` error.
+`build` accepts an optional `path` string argument and invokes `rho build --json <path>`; `help` accepts an optional `topic`. Malformed JSON lines return a `stage: "parse"` error.
