@@ -35,7 +35,14 @@ Pins are cached under `$HOME/.rho/runtime/<language>/<version>/` (or `$PRESS_RHO
 `press::runtime::latest_runtime(language)`:
 
 - If `PRESS_RUNTIME_MANIFEST` points to a JSON file, reads pins from it. The file maps language to a pin, a pin array, or a `pins` object.
-- Otherwise uses a built-in catalog:
+- Otherwise uses a built-in catalog (`src/runtime.rs` `builtin_catalog`): Python 3.12.7, Ruby 2.7.0, Lua 5.4.7, QuickJS 2024-01-13, TeaVM 0.10.0 (Java/Kotlin). These are not the archives embedded in the guest, which are pinned in `press/docs/RUNTIME-DIGESTS.md`.
+
+## Embedded runtime digests
+
+The embedded guest runtimes (QuickJS 2024-01-13, Lua 5.4.7, mruby 3.3.0 and
+CPython 3.13.11) are pinned by version and archive SHA-256 in
+`press/docs/RUNTIME-DIGESTS.md`; `tests/runtime_digest_test.rs` fails if an
+archive changes without a pin update.
 
 | Language | Version | URL |
 |----------|---------|-----|

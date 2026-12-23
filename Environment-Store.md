@@ -64,7 +64,7 @@ Each language directory has `.rho-environment.json`:
 
 ## Sandbox toolchains
 
-When a project uses a host bridge and a backend tool is missing, `rho build` can install the language's `pkg_apt` packages into `<root>/<language>/toolchain/` without root (`apt-cache`, `apt-get download`, `dpkg-deb -x`). On later builds the sandbox toolchain is added to `PATH`, `LD_LIBRARY_PATH` (and `RUBYLIB` for Ruby, `JAVA_HOME` when a JDK is present) before toolchain checks and bridge host processes run. A `.ready` file stores the package list that was installed.
+When a build-time frontend toolchain is missing, `rho build` can install the language's `pkg_apt` packages into `<root>/<language>/toolchain/` without root (`apt-cache`, `apt-get download`, `dpkg-deb -x`). On later builds the sandbox toolchain is added to `PATH`, `LD_LIBRARY_PATH` (and `RUBYLIB` for Ruby, `JAVA_HOME` when a JDK is present) before frontend toolchain checks and the build-time frontend run. A `.ready` file stores the package list that was installed.
 
 ## Aliases
 
@@ -72,4 +72,4 @@ Language aliases share one canonical environment. For example, `python`, `py` an
 
 ## Baked path
 
-The store path used at build time is baked into compiled shims/bridges, so a produced binary finds its libraries without `PRESS_RHO_HOME` exported. Setting `PRESS_RHO_HOME` at run time overrides the baked path.
+All library code is compiled and linked into the produced binary at build time; no store path is needed at run time to find libraries. Setting `PRESS_RHO_HOME` still selects the store used by `rho` commands.

@@ -36,7 +36,7 @@
 - `binary` (optional, omitted when absent) — output executable name. Must be a plain file name: non-empty, not `.` or `..`, and no `/` or `\`. Default is `press`.
 - `languages` — dependency entries grouped by the language spelling used in `steal()`/`use()`. Each entry has `language`, `library`, and `command` (`null` or a quoted custom command).
 - `runtimes` — runtime pins keyed by language; see [Runtime Pins](Runtime-Pins).
-- `bridge` — list of `language:library` entries (or bare library names) that force the native-package host bridge.
+- `bridge` — legacy list of `language:library` entries (or bare library names); read-only and ignored with a deprecation warning. The host bridge is removed and every library uses the WASM lane.
 - `plugins` — `true` or `false` (default `false`). When `true`, `rho build` builds an installable `.Rhoplugin` binary: the program speaks plugin protocol version 1 and carries its manifest. The plugin manager can install the project directory or the `.Rhoplugin` file. See [Building a plugin from Press](Plugins#building-a-plugin-from-press).
 
 ## Regeneration
@@ -44,7 +44,7 @@
 On every build, `rho build`:
 
 1. Reads the existing file if it parses.
-2. Keeps the user-owned fields `binary`, `runtimes`, `bridge`, and `plugins`.
+2. Keeps the user-owned fields `binary`, `runtimes`, `bridge` (legacy, ignored), and `plugins`.
 3. Replaces `languages` with one entry per `steal()`/`use()` found in all `.pressl` files under the project root.
 
 The new file is written pretty-printed JSON.

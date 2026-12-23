@@ -14,7 +14,7 @@
 - `src/press_shim.h` — stable foreign ABI header
 - `src/wasm_lower.rs` — WASM validator and LLVM lowerer
 - `src/wasm_runtime.rs` — shared WASM runtime object builder
-- `src/bridge.rs`, `src/bridge_scripts.rs` — host bridge detection, member scanning and loader scripts
+- `src/guest_abi.rs` — Guest ABI v1 names, source member scanning, native-file detection and symbol helpers shared by the build pipeline and `press_wasm_frontend`
 - `src/linker.rs` — `ld.lld` discovery and linking
 - `src/emit.rs` — object emission
 - `src/runtime.rs` — runtime pin lookup and install

@@ -4,9 +4,9 @@ These are deliberate decisions in the current source.
 
 ## Platforms
 
-- Supported CI targets: Linux x86-64/aarch64, macOS, Windows (x86-64). Fedora and Arch containers are also tested.
-- On Windows, `rho build` works. The plugin host and native host bridge use standard pipes, not Unix sockets. `spawn()` uses `CreateThread`. Simple registry commands run directly (an argv-style split); lines with POSIX shell syntax fall back to `cmd /C`.
-- macOS uses `ld64.lld` and the SDK.
+- CI runs on Windows x86-64 (`windows-latest`) and in Linux x86-64 containers (Ubuntu, Fedora, Arch, plus an i686 Ubuntu job). No macOS or aarch64 CI job exists.
+- On Windows, `rho build` works. The plugin host uses standard pipes, not Unix sockets. `spawn()` uses `CreateThread`. Simple registry commands run directly (an argv-style split); lines with POSIX shell syntax fall back to `cmd /C`.
+- macOS uses `ld64.lld` and the SDK. It is not covered by CI and no macOS release package is built.
 
 ## 32-bit targets
 
@@ -36,7 +36,7 @@ These are deliberate decisions in the current source.
 
 ## Interpreter scope
 
-`presslang` evaluates the expression subset. It runs the static type checker on each input before evaluation. Foreign calls go through the host bridge (`python3`, `node`, `ruby`, ...) and load the stolen library in its own runtime; scripted `print(...)@lang` writes to stdout.
+`presslang` evaluates the expression subset. It runs the static type checker on each input before evaluation. The interpreter has no WASM guest instance, so foreign calls other than the guest builtin `print(...)@lang` (which writes to stdout) report a named error asking you to build with `rho build` instead of eval/REPL. Compiled programs lower every library through the WASM lane.
 
 ## Unsupported syntax
 

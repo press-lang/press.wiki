@@ -68,10 +68,10 @@ Relative paths in a custom command therefore resolve inside the language sandbox
 
 - Scans every `.pressl` file under the project root using the real parser, including steals nested in `def`, `let`, blocks, branches and calls.
 - Writes `pressINDEX/<language>/<library>.json` for each entry. Auto steals write called `members` and `member_arities`; call spellings in source also override scanned arity. Installed sandbox packages fill empty member lists by scanning their exports.
-- Writes `rho.list` with one entry per steal/use: `{ "language", "library", "command" }`, grouped by language. Existing `binary`, `runtimes` and `bridge` fields are preserved.
+- Writes `rho.list` with one entry per steal/use: `{ "language", "library", "command" }`, grouped by language. Existing `binary`, `runtimes`, `bridge` (legacy, ignored) and `plugins` fields are preserved.
 - Resolves language aliases, prepares the language environment, and records installs in the environment manifest.
-- When a source file calls into the host bridge for a language, checks the backend runtime and auto-installs missing runtime packages into the global sandbox toolchain (`$PRESS_RHO_HOME/<language>/toolchain`, default `$HOME/.rho/<language>/toolchain`). Bridge host processes use that sandbox toolchain automatically. For non-apt systems or manual installs, `rho build` falls back to the normal package manager or install command.
-- Installs third-party packages into the language sandbox for every language (including `wasm-frontend` languages) unless `builtin_check` reports the library as built in.
+- Checks the build-time frontend toolchain for each language and auto-installs missing toolchain packages into the global sandbox toolchain (`$PRESS_RHO_HOME/<language>/toolchain`, default `$HOME/.rho/<language>/toolchain`) when apt/dpkg is available; otherwise it falls back to the normal package manager or prints the install command.
+- Installs third-party packages into the language sandbox at build time for every language unless `builtin_check` reports the library as built in, then compiles them to WASM with the language frontend.
 - Fills empty `pressINDEX` member lists from the installed sandbox when it can scan members.
 
 ## Runtime value

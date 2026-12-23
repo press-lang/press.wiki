@@ -52,4 +52,4 @@ $PRESS_RHO_HOME/            (or $HOME/.rho/ when unset)
   agents.json                   agent scan result
 ```
 
-When `PRESS_RHO_HOME` is set at build time, the store path is baked into compiled shims and bridge code. At run time, setting `PRESS_RHO_HOME` overrides the baked path.
+Libraries are compiled to WASM and linked into the produced binary at build time, so the binary does not read the store at run time. `PRESS_RHO_HOME` selects the store used by `rho` build and other `rho` commands.

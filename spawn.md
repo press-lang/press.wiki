@@ -28,7 +28,7 @@ Thread safety with foreign calls:
 - If the target function reaches a foreign call, codegen reads the language's `threadsafe` class from the ecosystem registry.
 - Classes `serialized` and `free` are allowed; `none` and unknown languages are rejected at compile time.
 - In the current registry, all languages are `free` except `ruby`, which is `none`. A spawn target that reaches `@ruby` is rejected.
-- A spawned thread's bridge calls use a short-lived host process rather than the main thread's persistent host process.
+- There is no host bridge: foreign calls in a spawned thread run native lowered WASM code with the same thread-safety rules as above.
 
 ARC:
 

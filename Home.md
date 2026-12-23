@@ -66,7 +66,7 @@ See also [Builtins](Builtins) for the full list and dispatch rules.
 - [Foreign Calls](Foreign-Calls) — explicit `@language` calls and resolution
 - [Resolution](Resolution) — shared resolver order, aliases, ambiguity
 - [Ecosystems](Ecosystems) — registry TOML files and package managers
-- [Host Bridge](Host-Bridge) — native packages through a host process
+- [Host Bridge](Host-Bridge) — removed; every library goes through the WASM lane
 - [WASM Lane](WASM-Lane) — WASM frontend, lowering, validation
 - [Runtime Pins](Runtime-Pins) — `runtimes` in `rho.list`
 - [pressUI](PressUI) — declarative UI plugin
