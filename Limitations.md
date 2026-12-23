@@ -4,9 +4,9 @@ These are deliberate decisions in the current source.
 
 ## Platforms
 
-- CI runs on Windows x86-64 (`windows-latest`) and in Linux x86-64 containers (Ubuntu, Fedora, Arch, plus an i686 Ubuntu job). No macOS or aarch64 CI job exists.
+- CI runs on Windows x86-64 (`windows-latest`), in Linux x86-64 containers (Ubuntu, Fedora, Arch, plus an i686 Ubuntu job), and on macOS aarch64 (`macos-14`) and Linux aarch64 (`ubuntu-24.04-arm`) runners.
 - On Windows, `rho build` works. The plugin host uses standard pipes, not Unix sockets. `spawn()` uses `CreateThread`. Simple registry commands run directly (an argv-style split); lines with POSIX shell syntax fall back to `cmd /C`.
-- macOS uses `ld64.lld` and the SDK. It is not covered by CI and no macOS release package is built.
+- macOS uses `ld64.lld` and the SDK. The macOS aarch64 job runs the WASM lowering, registry and M5 coverage tests; no macOS release package is built.
 
 ## 32-bit targets
 
@@ -33,6 +33,7 @@ These are deliberate decisions in the current source.
 - In the current registry only `ruby` is `none`; the rest are `free`.
 - The target function may take any number of arguments (`spawn(f, a, b, ...)`); `join(handle)` waits and returns the target's return value.
 - The interpreter runs `spawn` inline and `join` returns the value `spawn` produced; only actual thread overlap is missing.
+- Lowered WASM shared memory uses `MAP_SHARED`; `wait`/`notify` use futex-backed host waits on Linux and a sequential fallback on other hosts.
 
 ## Interpreter scope
 

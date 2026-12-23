@@ -39,10 +39,11 @@ Pins are cached under `$HOME/.rho/runtime/<language>/<version>/` (or `$PRESS_RHO
 
 ## Embedded runtime digests
 
-The embedded guest runtimes (QuickJS 2024-01-13, Lua 5.4.7, mruby 3.3.0 and
-CPython 3.13.11) are pinned by version and archive SHA-256 in
-`press/docs/RUNTIME-DIGESTS.md`; `tests/runtime_digest_test.rs` fails if an
-archive changes without a pin update.
+The embedded guest runtimes (QuickJS 2024-01-13, Lua 5.4.7, mruby 3.3.0,
+CPython 3.13.11 and PHP 8.2.6) and the vendored TeaVM 0.10.0 jar manifest are
+pinned by version and SHA-256 in `press/docs/RUNTIME-DIGESTS.md`;
+`tests/runtime_digest_test.rs` fails if an archive or manifest changes without
+a pin update.
 
 | Language | Version | URL |
 |----------|---------|-----|
@@ -50,7 +51,11 @@ archive changes without a pin update.
 | `ruby` | 2.7.0 | `ruby.wasm` |
 | `lua` | 5.4.7 | `lua-5.4.7.tar.gz` |
 | `javascript`, `typescript` | 2024-01-13 | QuickJS 2024-01-13 |
-| `java`, `kotlin` | 0.10.0 | TeaVM 0.10.0 |
+| `php` | 8.2.6 | PHP 8.2.6 embed build for wasm32-wasi |
+| `java`, `kotlin` | 0.10.0 | TeaVM 0.10.0 (vendored jars) |
+| `go` | host >= 1.24 | Go wasip1 reactor built at build time |
+| `swift` | SDK 6.1 | SwiftWasm `wasm32-unknown-wasi` SDK at build time |
+| `csharp` | host .NET 10.0.116 | .NET WASI/Mono built at build time |
 
 Pins from a manifest use version comparison to choose the newest.
 

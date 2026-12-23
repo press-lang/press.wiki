@@ -26,21 +26,28 @@ Real drivers implemented:
   vendored at `press/src/backends/quickjs/libpress_qjs_rt.a`. Real JavaScript
   runs inside the guest. TypeScript is handled by stripping type annotations,
   `interface`/`type` declarations and `as` casts; ESM and CommonJS forms are
-  adapted into one script. No Node process or host bridge is involved.
+  adapted into one script. Native C sources in the library are compiled for
+  wasm32-wasi against vendored QuickJS headers and registered as `js_init_module_*`
+  modules. No Node process or host bridge is involved.
 - `lua`: embeds the library source into a C glue module linked against the
   prebuilt Lua 5.4.7 + wasi-libc archive at
   `press/src/backends/lua/libpress_lua_rt.a`; `pcall`/`error` use lowered
-  legacy exceptions.
+  legacy exceptions. Native C sources in a rock are compiled against vendored
+  Lua headers and registered as `luaopen_*` modules.
 - `ruby`: embeds the library source into a C glue module linked against the
   prebuilt mruby 3.3.0 + wasi-libc archive at
   `press/src/backends/ruby/libpress_ruby_rt.a` (core, compiler, stdlib gems);
-  `begin`/`rescue` use lowered legacy exceptions.
+  `begin`/`rescue` use lowered legacy exceptions. Native C sources in a gem are
+  compiled against vendored mruby headers and registered as
+  `mrb_*_gem_init` modules.
 - `python` / `python-binary` / `python-wheel`: embeds a three-line Python
   guest into a C glue module linked against the prebuilt CPython 3.13.11 +
   wasi-libc archive at `press/src/backends/python/libpress_python_rt.a`
   (frozen stdlib, built-in extension modules). Sandbox `.py` files are copied
-  into the guest virtual filesystem; no Python process or host bridge is
-  involved.
+  into the guest virtual filesystem; native C/C++ extensions are compiled
+  against vendored CPython headers and registered with
+  `PyImport_AppendInittab` before `Py_Initialize()`. No Python process or host
+  bridge is involved.
 - `go`: copies the sandbox Go package into a temporary module, adds
   `//go:wasmexport` wrappers (plus the guest ABI builtins) and builds a
   `wasm32-wasip1` reactor with host Go >= 1.24 (`-buildmode=c-shared`).
@@ -59,11 +66,18 @@ Real drivers implemented:
   (`swift build --swift-sdk <id> -c release --disable-sandbox`). The SDK is
   installed with `swift sdk install` and pinned in `docs/RUNTIME-DIGESTS.md`;
   the lowered `.wasm` runs in the native binary with no Swift on `PATH`.
-- `java`, `kotlin`, `csharp`: a source-subset frontend parses
-  top-level numeric functions (arithmetic, assignments, simple conditionals)
-  and compiles them through clang to a real wasm32 module. Full language
-  runtimes are not embedded yet; see
-  [Support Matrix](../press/docs/SUPPORT-MATRIX.md).
+- `java` / `kotlin`: compiles sandbox sources with host `javac` or `kotlinc`
+  to Java 8 bytecode, generates a `PressWrap` class with TeaVM `@Export`
+  scalar wrappers and guest ABI builtins, and translates through the vendored
+  TeaVM 0.10.0 (`webassembly-wasi` target) jars in
+  `press/src/backends/java/teavm/jars/`. The result is a core WASI module; no
+  JVM, Kotlin runtime or TeaVM runs at run time.
+- `csharp`: copies sandbox `.cs` sources into a temporary `net10.0`
+  `wasi-wasm` project, generates a C wrapper that invokes public static scalar
+  methods through the Mono WASI APIs (`mono_wasm_assembly_load`,
+  `mono_runtime_invoke`), and publishes with host .NET 10.0.116 SDK +
+  `wasi-experimental` workload and wasi-sdk 25 (`--skip-wit-component`). The
+  resulting core WASI module is lowered; no .NET process runs at run time.
 
 The QuickJS archive is patched only to disable `CONFIG_STACK_CHECK` and
 `CONFIG_ATOMICS` under `__wasi__` (the 256 KiB QuickJS stack limit underflows
@@ -126,10 +140,13 @@ Supported scope:
 - GC (recursive/sub types, structs, packed fields, arrays, `i31`, `ref.eq`,
   `ref.test`/`ref.cast`, `br_on_cast`/`br_on_cast_fail`,
   `any.convert_extern`/`extern.convert_any`, array data/element segment
-  initialisers; references are `i8*` heap objects with a nominal type-id header)
+  initialisers; references are `i8*` heap objects with a nominal type-id
+  header, and allocations are reclaimed by boundary mark/sweep at export
+  boundaries and `shim_fini`)
 - Threads/atomics operators, including atomic loads/stores, RMW, cmpxchg,
-  wait/notify and fence, lowered in-module with deterministic single-thread
-  semantics (guest state stays one instance per host thread)
+  wait/notify and fence. Shared linear memory uses `MAP_SHARED`; on Linux
+  `wait`/`notify` use futex-backed host waits, with a sequential fallback on
+  other hosts (guest state stays one instance per host thread)
 - Imports: the WASI p1 subset implemented in-module (`fd_*`, `path_*`,
   `sock_accept/recv/send/shutdown`, `poll_oneoff`, stdio, clock/random,
   args/environ) plus bound runtime helpers. Any other function import fails
@@ -149,14 +166,12 @@ Lowering errors use `stage: "lower"`.
 
 ## Open items
 
-- `java`, `kotlin`, `csharp` remain source-subset clang frontends. No TeaVM or
-  Kotlin-Wasm compiler is present, and the .NET `wasi-experimental` workload
-  emits a component-model module that `wasm_lower` rejects.
-- Native-extension tests exist for Python and PHP only. JavaScript, TypeScript,
-  Lua and Ruby have no native-extension test.
-- Threads are lowered sequentially; GC heap objects are never reclaimed;
-  `contref` and the component model are rejected.
-- `press:window` and `press:gpu` imports and `press_callback` have no
-  end-to-end guest test.
+- `contref`/stack-switching and component-model binaries are rejected at
+  validate with named errors. They are not lowered.
+- Native-extension fixtures exist for JavaScript, Lua, Ruby, Python and PHP.
+  TypeScript uses the same QuickJS path. Other languages have no
+  native-extension fixture.
+- Threads use shared memory and futex-backed wait/notify on Linux; other hosts
+  use the sequential fallback. GC objects are reclaimed by boundary mark/sweep.
 
 See [Guest ABI](Guest-ABI) and [Host Bridge](Host-Bridge).
