@@ -17,7 +17,7 @@ Arity is 2. The type checker and codegen require the target function to take exa
 
 Compiled code:
 
-- On Windows, `spawn()` is a compile error (no pthreads).
+- On Windows, `spawn()` is a compile error (no pthreads). Windows is not supported for now.
 - Allocates a boxed argument and a 64-byte block for the `pthread_t`.
 - Starts a thread that runs a trampoline for the target function, then frees the argument box. The target's return value is discarded.
 - Returns a `TAG_CELL` handle.

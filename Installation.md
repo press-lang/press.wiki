@@ -2,10 +2,9 @@
 
 ## Release packages
 
-The `build.yml` workflow runs on tag pushes. It builds `presslang` and `rho` on Linux and Windows and attaches these files to a GitHub Release (no macOS package is built):
+The `build.yml` workflow runs on tag pushes. It builds `presslang` and `rho` on Linux only and attaches these files to a GitHub Release. Windows and macOS are not supported for now, so no package is built for them:
 
 - `presslang` and `rho` (Linux binaries)
-- `presslang-windows-<arch>.zip`
 - `presslang.deb` (Ubuntu/Debian)
 - `presslang.rpm` (Fedora)
 - `presslang.pkg.tar.zst` (Arch Linux)
@@ -28,8 +27,8 @@ Other workflows (`build-compiler-rho.yml`) produce package artifacts for each di
 `install.sh` builds and installs `rho` and `presslang` from a source checkout. Supported platforms:
 
 - Linux: x86_64, aarch64, i686
-- macOS: x86_64, arm64 (source build only; not tested in CI)
-- Windows x86_64 (Git Bash / MSYS2)
+
+Windows and macOS are dropped for now: they are not in CI, and the script's macOS and Windows branches are untested.
 
 Steps:
 
@@ -42,9 +41,8 @@ Steps:
 Usage:
 
 ```bash
-./install.sh              # Linux / macOS
+./install.sh              # Linux
 ./install.sh --keep-deps  # keep installed dependencies
-# Windows: run the same command from Git Bash
 ```
 
 Environment variables:
@@ -54,7 +52,7 @@ Environment variables:
 - `LLVM_SYS_211_PREFIX` — directory holding LLVM 21
 - `PRESS_VERSION` — override the version string
 
-Dependency removal compares package-manager packages against a snapshot taken before the first install. Temporary `rustup` toolchains, temporary Windows LLVM, and added apt.llvm.org repository files are also removed.
+Dependency removal compares package-manager packages against a snapshot taken before the first install. Temporary `rustup` toolchains, temporary Windows LLVM (the untested Windows branch), and added apt.llvm.org repository files are also removed.
 
 ## Requirements for `rho build`
 
@@ -63,7 +61,3 @@ Dependency removal compares package-manager packages against a snapshot taken be
 - Host toolchains for the languages a project steals: for example `python3`/pip, `npm`, `cargo`, `go`, `ruby`, `lua`, JDK for Java/Kotlin, and so on
 
 If a host toolchain listed by a language's `tool` or `frontend_tool` is missing, `rho build` first tries to install the distro packages into the language sandbox (`$PRESS_RHO_HOME/<language>/toolchain`) without root when `apt-get`, `apt-cache` and `dpkg-deb` are available (Debian/Ubuntu). Otherwise it checks for a package manager (`apt`, `dnf`, `zypper`, `pacman`), asks before installing in a terminal, and prints the exact install command in a non-terminal run. Package names come from `pkg_<manager>` keys in `ecosystems/*.toml`. For WASM-frontend languages the build-time requirement is `frontend_tool`; the produced binary never starts a language runtime.
-
-## Windows
-
-On Windows the compiler, `rho help`, `rho build` parsing, and portable tests run. `rho build` is not supported yet on Windows because the plugin host and `spawn()` use Unix interfaces.

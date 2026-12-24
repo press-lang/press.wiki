@@ -47,14 +47,14 @@ PRESS_TARGET=i686-unknown-linux-gnu rho build
 
 ## CI
 
-`test.yml` runs on `windows-latest`, in the Ubuntu, Fedora and Arch containers, and on macOS aarch64 (`macos-14`) and Linux aarch64 (`ubuntu-24.04-arm`) runners. Linux x86-64 runs:
+CI runs only on Linux. `test.yml` runs in the Ubuntu, Fedora and Arch containers and on a Linux aarch64 (`ubuntu-24.04-arm`) runner. Windows and macOS jobs are removed; those platforms are not supported for now. Linux x86-64 runs:
 
 - `cargo check --all-targets`
 - `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` (both non-gating: `|| true`)
 - `cargo test --no-fail-fast`
 - the M5 WASM lane coverage gate, determinism gate, no-C gate and `press-rt` loom check
 
-The macOS/aarch64 and Linux/aarch64 jobs run `cargo check --all-targets` plus the WASM lowering, runtime digest, registry and M5 coverage tests. A `test-32bit` job installs the i686 target plus multilib headers and runs `tests/target32_test.rs`. On Windows, Unix-only `rho build` and link tests are compiled out. A shim whose development files are missing skips its tests.
+The Linux/aarch64 job runs `cargo check --all-targets` plus the WASM lowering, runtime digest, registry and M5 coverage tests. A `test-32bit` job installs the i686 target plus multilib headers and runs `tests/target32_test.rs`. A shim whose development files are missing skips its tests.
 
 ## Benchmarks
 

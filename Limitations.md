@@ -4,9 +4,9 @@ These are deliberate decisions in the current source.
 
 ## Platforms
 
-- CI runs on Windows x86-64 (`windows-latest`), in Linux x86-64 containers (Ubuntu, Fedora, Arch, plus an i686 Ubuntu job), and on macOS aarch64 (`macos-14`) and Linux aarch64 (`ubuntu-24.04-arm`) runners.
-- On Windows, `rho build` works. The plugin host uses standard pipes, not Unix sockets. `spawn()` uses `CreateThread`. Simple registry commands run directly (an argv-style split); lines with POSIX shell syntax fall back to `cmd /C`.
-- macOS uses `ld64.lld` and the SDK. The macOS aarch64 job runs the WASM lowering, registry and M5 coverage tests; no macOS release package is built.
+- CI runs only on Linux: x86-64 containers (Ubuntu, Fedora, Arch, plus an i686 Ubuntu job) and a Linux aarch64 (`ubuntu-24.04-arm`) runner.
+- Windows and macOS support is dropped for now. The compiler still has some Windows and macOS code (`CreateThread` for `spawn()`, `ld64.lld` and the SDK for macOS), but CI does not build or test these platforms, and no Windows or macOS release package is built.
+- Windows and macOS are not supported targets.
 
 ## 32-bit targets
 
